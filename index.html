@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Temperature-Control System — Adham Fouad | Grade 9A</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+<style>
+  :root {
+    --slate: #1E293B;
+    --slate-light: #334155;
+    --slate-dark: #0F172A;
+    --blue: #2563EB;
+    --blue-light: #3B82F6;
+    --blue-pale: #EFF6FF;
+    --orange: #F97316;
+    --orange-light: #FED7AA;
+    --orange-pale: #FFF7ED;
+    --cyan: #06B6D4;
+    --cyan-light: #CFFAFE;
+    --cyan-pale: #F0FDFE;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1;
+    --gray-400: #94A3B8;
+    --gray-500: #64748B;
+    --gray-600: #475569;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'Space Grotesk', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--gray-50);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,23,42,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--cyan);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--gray-400);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  /* SECTIONS */
+  section { padding: 100px 0; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+  .container-wide { max-width: 1300px; margin: 0 auto; padding: 0 2rem; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    background: var(--slate-dark);
+    display: flex; align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 60px;
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(37,99,235,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,99,235,0.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-glow {
+    position: absolute;
+    top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 600px;
+    background: radial-gradient(ellipse, rgba(37,99,235,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(37,99,235,0.3);
+    border-radius: 100px;
+    padding: 4px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blue-light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+    font-style: italic;
+  }
+  .hero-title span { color: var(--cyan); font-style: normal; }
+  .hero-subtitle {
+    font-size: 1rem;
+    color: var(--gray-400);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    max-width: 480px;
+  }
+  .hero-subtitle strong { color: var(--gray-300); font-weight: 500; }
+  .hero-ctas {
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--blue-light); transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--gray-300);
+    padding: 12px 24px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.35); color: var(--white); background: rgba(255,255,255,0.05); }
+
+  /* 3D COOLER BOX MOCKUP */
+  .cooler-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+  }
+  .cooler-scene {
+    transform: rotateX(12deg) rotateY(-18deg);
+    transform-style: preserve-3d;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: rotateX(12deg) rotateY(-18deg) translateY(0); }
+    50% { transform: rotateX(12deg) rotateY(-18deg) translateY(-12px); }
+  }
+  .cooler-svg-container {
+    filter: drop-shadow(0 30px 60px rgba(6,182,212,0.25)) drop-shadow(0 0 80px rgba(37,99,235,0.15));
+  }
+
+  /* SECTION HEADERS */
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    color: var(--text-primary);
+    line-height: 1.25;
+    margin-bottom: 1rem;
+  }
+  .section-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    max-width: 560px;
+    line-height: 1.7;
+  }
+  .section-header { margin-bottom: 3.5rem; }
+
+  /* OVERVIEW CARDS */
+  #overview { background: var(--white); }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .overview-card {
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    border: 1px solid var(--gray-200);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .overview-card:hover {
+    border-color: var(--gray-300);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+  }
+  .card-problem {
+    background: var(--slate-dark);
+    border-color: transparent;
+  }
+  .card-constraints {
+    background: linear-gradient(135deg, #FFF7ED 0%, #EFF6FF 100%);
+  }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 1.25rem;
+  }
+  .card-icon-dark { background: rgba(37,99,235,0.2); }
+  .card-icon-light { background: rgba(249,115,22,0.12); }
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-problem .card-title { color: var(--white); }
+  .card-problem p { color: var(--gray-400); line-height: 1.75; }
+  .card-problem .question {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--cyan);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .constraint-list { list-style: none; margin-top: 0.75rem; }
+  .constraint-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+  }
+  .constraint-list li:last-child { border-bottom: none; }
+  .constraint-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .dot-orange { background: var(--orange); }
+  .dot-blue { background: var(--blue); }
+  .dot-cyan { background: var(--cyan); }
+  .constraint-label { font-weight: 600; color: var(--text-primary); }
+
+  /* DESIGN SCHEMA */
+  #schema { background: var(--gray-50); }
+  .layers-visual {
+    background: var(--slate-dark);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .layers-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .layer-stack { display: flex; flex-direction: column; gap: 1px; }
+  .layer-item {
+    display: flex; align-items: stretch;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s;
+    cursor: default;
+  }
+  .layer-item:hover { transform: scale(1.01); }
+  .layer-color {
+    width: 6px;
+    flex-shrink: 0;
+  }
+  .layer-body {
+    flex: 1;
+    padding: 1.1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+  }
+  .layer-name-group { display: flex; flex-direction: column; gap: 3px; }
+  .layer-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .layer-desc { font-size: 0.82rem; opacity: 0.75; max-width: 340px; line-height: 1.5; }
+  .layer-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .l-foil { background: rgba(249,115,22,0.12); }
+  .l-foil .layer-color { background: var(--orange); }
+  .l-foil .layer-name { color: var(--orange); }
+  .l-foil .layer-desc { color: var(--orange-light); }
+  .l-foil .layer-tag { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.2); }
+  .l-eps { background: rgba(37,99,235,0.1); }
+  .l-eps .layer-color { background: var(--blue-light); }
+  .l-eps .layer-name { color: var(--blue-light); }
+  .l-eps .layer-desc { color: #93C5FD; }
+  .l-eps .layer-tag { background: rgba(37,99,235,0.15); color: var(--blue-light); border: 1px solid rgba(37,99,235,0.2); }
+  .l-water { background: rgba(6,182,212,0.12); }
+  .l-water .layer-color { background: var(--cyan); }
+  .l-water .layer-name { color: var(--cyan); }
+  .l-water .layer-desc { color: var(--cyan-light); }
+  .l-water .layer-tag { background: rgba(6,182,212,0.15); color: var(--cyan); border: 1px solid rgba(6,182,212,0.2); }
+  .schema-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .schema-info { display: flex; flex-direction: column; gap: 1rem; }
+  .schema-card {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    padding: 1.5rem;
+    background: var(--white);
+    transition: border-color 0.2s;
+  }
+  .schema-card:hover { border-color: var(--gray-300); }
+  .schema-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 0.6rem; }
+  .schema-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .schema-card h4 { font-size: 0.95rem; font-weight: 600; }
+  .schema-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; }
+
+  /* PHYSICS CARDS */
+  #physics { background: var(--white); }
+  .physics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .physics-card {
+    border-radius: var(--radius);
+    padding: 2rem;
+    border: 1px solid var(--gray-200);
+    background: var(--white);
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .physics-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .physics-card.p-density::before { background: var(--orange); }
+  .physics-card.p-heat::before { background: var(--cyan); }
+  .physics-card.p-pressure::before { background: var(--blue); }
+  .physics-card:hover {
+    border-color: var(--gray-300);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+  }
+  .physics-number {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .p-density .physics-number { color: var(--orange); }
+  .p-heat .physics-number { color: var(--cyan); }
+  .p-pressure .physics-number { color: var(--blue); }
+  .physics-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .formula-box {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    font-size: 1.1rem;
+    min-height: 70px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .formula-box.multi { flex-direction: column; gap: 0.4rem; }
+  .physics-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+  .physics-card p .var-highlight {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    background: var(--gray-100);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* MOLECULAR MODELS */
+  #molecular { background: var(--gray-50); }
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--gray-200);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 2rem;
+    width: fit-content;
+  }
+  .tab-btn {
+    padding: 8px 20px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-secondary);
+  }
+  .tab-btn.active {
+    background: var(--white);
+    color: var(--text-primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+  .mol-visual {
+    background: var(--slate-dark);
+    border-radius: var(--radius);
+    padding: 2rem;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 280px;
+  }
+  .mol-info h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .mol-info .state-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+  .badge-solid { background: var(--gray-100); color: var(--gray-600); border: 1px solid var(--gray-200); }
+  .badge-liquid { background: var(--cyan-pale); color: #0E7490; border: 1px solid #BAE6FD; }
+  .badge-gas { background: var(--orange-pale); color: #C2410C; border: 1px solid var(--orange-light); }
+  .mol-info p { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.75; margin-bottom: 1rem; }
+  .mol-props { display: flex; flex-direction: column; gap: 0.5rem; }
+  .mol-prop {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+  .mol-prop-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* CONCLUSION */
+  #conclusion { background: var(--white); }
+  .conclusion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .concl-card {
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    border: 1px solid var(--gray-200);
+  }
+  .concl-card.main-card {
+    border-color: transparent;
+    background: var(--slate-dark);
+  }
+  .concl-card.future-card {
+    background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 100%);
+    border-color: var(--orange-light);
+  }
+  .concl-icon { font-size: 28px; margin-bottom: 1.25rem; }
+  .main-card h3 { color: var(--white); font-size: 1.2rem; margin-bottom: 1rem; }
+  .main-card p { color: var(--gray-400); line-height: 1.8; font-size: 0.95rem; }
+  .future-card h3 { color: var(--orange); font-size: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .future-card p { color: #78350F; line-height: 1.8; font-size: 0.95rem; }
+  .pcm-badge {
+    display: inline-block;
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.3);
+    color: var(--orange);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--slate-dark);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+  }
+  .footer-meta {
+    font-size: 13px;
+    color: var(--gray-500);
+    font-family: var(--mono);
+    letter-spacing: 0.03em;
+  }
+  .footer-divider {
+    width: 40px; height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 1.25rem auto;
+  }
+  .footer-tags {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 1rem;
+  }
+  .footer-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    color: var(--gray-500);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* ANIMATIONS */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex; gap: 2px;
+    margin-top: 3rem;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+  }
+  .stat-item {
+    flex: 1;
+    padding: 1.5rem;
+    background: var(--white);
+    text-align: center;
+    border-right: 1px solid var(--gray-200);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--slate);
+    display: block;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; margin-top: 4px; }
+
+  /* PARTICLE ANIMATIONS */
+  @keyframes drift {
+    0% { transform: translate(0, 0); }
+    33% { transform: translate(4px, -6px); }
+    66% { transform: translate(-4px, -2px); }
+    100% { transform: translate(0, 0); }
+  }
+  @keyframes vibrate {
+    0%, 100% { transform: translate(0,0); }
+    25% { transform: translate(1px,-1px); }
+    50% { transform: translate(-1px,1px); }
+    75% { transform: translate(1px,1px); }
+  }
+  @keyframes flow {
+    0% { transform: translate(0,0) rotate(0deg); }
+    100% { transform: translate(2px,-4px) rotate(5deg); }
+  }
+  .p-vibrate { animation: vibrate 0.3s ease infinite; }
+  .p-drift { animation: drift 3s ease-in-out infinite; }
+  .p-gas { animation: drift calc(1.5s + var(--d, 0s)) ease-in-out infinite; }
+
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .physics-grid { grid-template-columns: 1fr; }
+    .tab-content.active { grid-template-columns: 1fr; }
+    .schema-grid { grid-template-columns: 1fr; }
+    .conclusion-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">STC.SYS // Adham Fouad</a>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#schema">Design</a></li>
+    <li><a href="#physics">Physics</a></li>
+    <li><a href="#molecular">Molecular</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">Grade 9A · PBL Science Project · 2026</div>
+        <h1 class="hero-title">
+          Engineering the Perfect<br/>
+          <span>Thermal Shield:</span><br/>
+          A Smart Temperature-Control System
+        </h1>
+        <p class="hero-subtitle">
+          Designed by <strong>Adham Fouad (Grade 9A)</strong> to combat extreme ambient climates using core physics principles — density, specific heat capacity, and fluid pressure.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn-primary" href="#physics">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Explore the Science
+          </a>
+          <a class="btn-secondary" href="#molecular">View Molecular Models</a>
+        </div>
+      </div>
+      <div class="cooler-wrapper">
+        <div class="cooler-scene">
+          <div class="cooler-svg-container">
+            <!-- 3D Cooler Box Illustration -->
+            <svg width="380" height="420" viewBox="0 0 380 420" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Foil gradient -->
+                <linearGradient id="foilTop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FDA172"/>
+                  <stop offset="50%" stop-color="#F97316"/>
+                  <stop offset="100%" stop-color="#C2410C"/>
+                </linearGradient>
+                <linearGradient id="foilRight" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#EA580C"/>
+                  <stop offset="100%" stop-color="#7C2D12"/>
+                </linearGradient>
+                <linearGradient id="foilFront" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FB923C"/>
+                  <stop offset="100%" stop-color="#C2410C"/>
+                </linearGradient>
+                <!-- EPS gradient -->
+                <linearGradient id="epsTop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#93C5FD"/>
+                  <stop offset="100%" stop-color="#2563EB"/>
+                </linearGradient>
+                <linearGradient id="epsRight" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1D4ED8"/>
+                  <stop offset="100%" stop-color="#1E3A8A"/>
+                </linearGradient>
+                <linearGradient id="epsFront" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60A5FA"/>
+                  <stop offset="100%" stop-color="#1D4ED8"/>
+                </linearGradient>
+                <!-- Water gradient -->
+                <linearGradient id="waterTop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#67E8F9"/>
+                  <stop offset="100%" stop-color="#0891B2"/>
+                </linearGradient>
+                <linearGradient id="waterRight" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#0E7490"/>
+                  <stop offset="100%" stop-color="#164E63"/>
+                </linearGradient>
+                <linearGradient id="waterFront" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#22D3EE"/>
+                  <stop offset="100%" stop-color="#0E7490"/>
+                </linearGradient>
+              </defs>
+
+              <!-- LAYER 1: Aluminum Foil (outermost) -->
+              <!-- Front face -->
+              <polygon points="60,160 260,160 260,340 60,340" fill="url(#foilFront)" opacity="0.95"/>
+              <!-- Right face -->
+              <polygon points="260,160 320,100 320,280 260,340" fill="url(#foilRight)" opacity="0.95"/>
+              <!-- Top face -->
+              <polygon points="60,160 260,160 320,100 120,100" fill="url(#foilTop)" opacity="0.95"/>
+              <!-- Grid pattern on front (reflective look) -->
+              <g opacity="0.15" stroke="#FFD4B8" stroke-width="0.5">
+                <line x1="60" y1="200" x2="260" y2="200"/>
+                <line x1="60" y1="240" x2="260" y2="240"/>
+                <line x1="60" y1="280" x2="260" y2="280"/>
+                <line x1="120" y1="160" x2="120" y2="340"/>
+                <line x1="180" y1="160" x2="180" y2="340"/>
+                <line x1="220" y1="160" x2="220" y2="340"/>
+              </g>
+              <!-- Grid on right face -->
+              <g opacity="0.12" stroke="#FFD4B8" stroke-width="0.5">
+                <line x1="260" y1="200" x2="320" y2="140"/>
+                <line x1="260" y1="250" x2="320" y2="190"/>
+                <line x1="260" y1="300" x2="310" y2="250"/>
+                <line x1="275" y1="160" x2="275" y2="340"/>
+                <line x1="295" y1="130" x2="295" y2="310"/>
+              </g>
+
+              <!-- LAYER 2: EPS (inner) — cutaway view showing layers -->
+              <!-- Front face (inset 14px) -->
+              <polygon points="74,174 246,174 246,326 74,326" fill="url(#epsFront)" opacity="0.92"/>
+              <!-- Right face (inset) -->
+              <polygon points="246,174 306,114 306,266 246,326" fill="url(#epsRight)" opacity="0.92"/>
+              <!-- Top face (inset) -->
+              <polygon points="74,174 246,174 306,114 134,114" fill="url(#epsTop)" opacity="0.92"/>
+              <!-- Foam texture dots -->
+              <g opacity="0.18" fill="#E0EEFF">
+                <circle cx="110" cy="200" r="2"/>
+                <circle cx="140" cy="220" r="2"/>
+                <circle cx="170" cy="195" r="2"/>
+                <circle cx="200" cy="215" r="2"/>
+                <circle cx="130" cy="245" r="2"/>
+                <circle cx="165" cy="265" r="2"/>
+                <circle cx="200" cy="248" r="2"/>
+                <circle cx="225" cy="225" r="2"/>
+                <circle cx="110" cy="280" r="2"/>
+                <circle cx="150" cy="295" r="2"/>
+                <circle cx="185" cy="285" r="2"/>
+                <circle cx="218" cy="270" r="2"/>
+              </g>
+
+              <!-- LAYER 3: Water Core (innermost) -->
+              <!-- Front face (further inset) -->
+              <polygon points="94,194 226,194 226,306 94,306" fill="url(#waterFront)" opacity="0.9"/>
+              <!-- Right face -->
+              <polygon points="226,194 286,134 286,246 226,306" fill="url(#waterRight)" opacity="0.9"/>
+              <!-- Top face -->
+              <polygon points="94,194 226,194 286,134 154,134" fill="url(#waterTop)" opacity="0.9"/>
+              <!-- Water shimmer lines -->
+              <g opacity="0.3" stroke="#A5F3FC" stroke-width="0.8">
+                <line x1="110" y1="215" x2="210" y2="215"/>
+                <line x1="110" y1="235" x2="210" y2="235"/>
+                <line x1="110" y1="255" x2="210" y2="255"/>
+                <line x1="110" y1="275" x2="210" y2="275"/>
+                <line x1="110" y1="295" x2="210" y2="295"/>
+              </g>
+
+              <!-- LABELS with callout lines -->
+              <!-- Foil label -->
+              <line x1="60" y1="240" x2="20" y2="240" stroke="#F97316" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="14" y="235" font-size="10" fill="#FB923C" text-anchor="end" font-family="'JetBrains Mono', monospace">Aluminum</text>
+              <text x="14" y="248" font-size="10" fill="#FB923C" text-anchor="end" font-family="'JetBrains Mono', monospace">Foil</text>
+              <!-- EPS label -->
+              <line x1="74" y1="195" x2="20" y2="175" stroke="#60A5FA" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="14" y="167" font-size="10" fill="#93C5FD" text-anchor="end" font-family="'JetBrains Mono', monospace">Expanded</text>
+              <text x="14" y="180" font-size="10" fill="#93C5FD" text-anchor="end" font-family="'JetBrains Mono', monospace">Polystyrene</text>
+              <!-- Water label -->
+              <line x1="94" y1="215" x2="20" y2="120" stroke="#22D3EE" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="14" y="112" font-size="10" fill="#67E8F9" text-anchor="end" font-family="'JetBrains Mono', monospace">Water</text>
+              <text x="14" y="125" font-size="10" fill="#67E8F9" text-anchor="end" font-family="'JetBrains Mono', monospace">Core</text>
+
+              <!-- Right side labels -->
+              <line x1="320" y1="190" x2="355" y2="190" stroke="#F97316" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="358" y="187" font-size="9" fill="#FB923C" font-family="'JetBrains Mono', monospace">Radiant</text>
+              <text x="358" y="198" font-size="9" fill="#FB923C" font-family="'JetBrains Mono', monospace">Blocker</text>
+
+              <line x1="306" y1="190" x2="348" y2="230" stroke="#60A5FA" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="350" y="232" font-size="9" fill="#93C5FD" font-family="'JetBrains Mono', monospace">Air Trap</text>
+              <text x="350" y="243" font-size="9" fill="#93C5FD" font-family="'JetBrains Mono', monospace">Layer</text>
+
+              <line x1="286" y1="195" x2="348" y2="270" stroke="#22D3EE" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="350" y="272" font-size="9" fill="#67E8F9" font-family="'JetBrains Mono', monospace">High c</text>
+              <text x="350" y="283" font-size="9" fill="#67E8F9" font-family="'JetBrains Mono', monospace">Buffer</text>
+
+              <!-- Temperature indicators -->
+              <text x="190" y="378" font-size="9" fill="#94A3B8" text-anchor="middle" font-family="'JetBrains Mono', monospace">UAE EXTERIOR: +45°C → CORE: STABLE</text>
+
+              <!-- Glow dots: heat particles outside -->
+              <circle cx="345" cy="155" r="3" fill="#F97316" opacity="0.5"/>
+              <circle cx="355" cy="175" r="2" fill="#F97316" opacity="0.4"/>
+              <circle cx="340" cy="170" r="2" fill="#FBBF24" opacity="0.4"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row fade-up" style="margin-top: 4rem;">
+      <div class="stat-item">
+        <span class="stat-value">2+</span>
+        <span class="stat-label">Hours Stable</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">&lt;1.5</span>
+        <span class="stat-label">kg Mass Limit</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">3</span>
+        <span class="stat-label">Physics Laws</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">45</span>
+        <span class="stat-label">Min Assembly</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">45°C</span>
+        <span class="stat-label">UAE Ambient</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-eyebrow">Part 1 — Project Overview</div>
+      <h2 class="section-title">The Problem & Engineering Constraints</h2>
+      <p class="section-subtitle">A systems-level challenge: maintaining thermal stability in one of the world's most demanding climatic environments.</p>
+    </div>
+    <div class="overview-grid fade-up">
+      <!-- Problem Card -->
+      <div class="overview-card card-problem">
+        <div class="card-icon card-icon-dark">🌡️</div>
+        <div class="card-title">The Core Problem</div>
+        <p class="question">"How can we design a portable system that maintains a stable temperature over time using physics principles?"</p>
+        <p>The UAE's extreme temperatures — regularly exceeding <strong style="color:#94A3B8;">45°C</strong> — pose serious threats to food freshness, medical supply safety, and sensitive electronic equipment. Existing solutions are either too heavy, rely on active cooling, or lose effectiveness rapidly.</p>
+        <br/>
+        <p>The engineering goal: a <strong style="color:#94A3B8;">fully passive</strong> temperature-control system capable of maintaining stable internal conditions for a minimum of <strong style="color:#94A3B8;">2 hours</strong> under ambient desert conditions.</p>
+      </div>
+      <!-- Constraints Card -->
+      <div class="overview-card card-constraints">
+        <div class="card-icon card-icon-light">⚙️</div>
+        <div class="card-title">Engineering Constraints</div>
+        <ul class="constraint-list">
+          <li>
+            <span class="constraint-dot dot-orange"></span>
+            <div>
+              <div class="constraint-label">Portability &amp; Mass Limit</div>
+              <div>Total system mass must remain under <strong>1.5 kg</strong> — enabling single-hand transport and travel-friendly use.</div>
+            </div>
+          </li>
+          <li>
+            <span class="constraint-dot dot-blue"></span>
+            <div>
+              <div class="constraint-label">Safety &amp; Material Limits</div>
+              <div>All materials must be <strong>non-toxic</strong>, classroom-accessible, and safe for food contact.</div>
+            </div>
+          </li>
+          <li>
+            <span class="constraint-dot dot-cyan"></span>
+            <div>
+              <div class="constraint-label">Efficiency</div>
+              <div>Maximize <strong>passive insulation</strong> — no active cooling mechanisms, electricity, or refrigerants.</div>
+            </div>
+          </li>
+          <li>
+            <span class="constraint-dot dot-orange"></span>
+            <div>
+              <div class="constraint-label">Assembly Limit</div>
+              <div>The complete system must be buildable within <strong>45 minutes</strong> using accessible tools and materials.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN SCHEMA -->
+<section id="schema">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-eyebrow">Part 3 — Selected Design</div>
+      <h2 class="section-title">The Three-Layer Insulation Architecture</h2>
+      <p class="section-subtitle">Each material layer was selected through systematic physics analysis, targeting a specific heat transfer mechanism.</p>
+    </div>
+    <div class="schema-grid fade-up">
+      <div class="layers-visual">
+        <div class="layers-label">// material_stack.config</div>
+        <div class="layer-stack">
+          <div class="layer-item l-foil">
+            <div class="layer-color"></div>
+            <div class="layer-body">
+              <div class="layer-name-group">
+                <div class="layer-name">01 — Reflective Aluminum Foil</div>
+                <div class="layer-desc">Outer shell. Blocks incoming <strong>radiant heat</strong> from UAE sunlight by reflecting infrared radiation before it enters the system.</div>
+              </div>
+              <div class="layer-tag">Radiation Blocker</div>
+            </div>
+          </div>
+          <div style="height:4px;background:rgba(255,255,255,0.03);"></div>
+          <div class="layer-item l-eps">
+            <div class="layer-color"></div>
+            <div class="layer-body">
+              <div class="layer-name-group">
+                <div class="layer-name">02 — Expanded Polystyrene (EPS)</div>
+                <div class="layer-desc">Mid-layer insulator. Low-density foam traps millions of <strong>air pockets</strong>, dramatically slowing conductive heat transfer inward.</div>
+              </div>
+              <div class="layer-tag">Conduction Barrier</div>
+            </div>
+          </div>
+          <div style="height:4px;background:rgba(255,255,255,0.03);"></div>
+          <div class="layer-item l-water">
+            <div class="layer-color"></div>
+            <div class="layer-body">
+              <div class="layer-name-group">
+                <div class="layer-name">03 — Water Reservoir (Thermal Core)</div>
+                <div class="layer-desc">Internal buffer. Exceptionally high specific heat capacity (<strong>4,186 J/kg·K</strong>) absorbs large thermal energy spikes with minimal temperature change.</div>
+              </div>
+              <div class="layer-tag">Thermal Buffer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="schema-info">
+        <div class="schema-card">
+          <div class="schema-card-top">
+            <div class="schema-dot" style="background:var(--orange);"></div>
+            <h4>Outer Layer — Aluminum Foil</h4>
+          </div>
+          <p>Reflective metallic surface intercepts and deflects solar infrared radiation. With high solar reflectivity (~95%), it prevents the most significant source of heat gain in desert environments before conduction can even begin.</p>
+        </div>
+        <div class="schema-card">
+          <div class="schema-card-top">
+            <div class="schema-dot" style="background:var(--blue-light);"></div>
+            <h4>Insulation Layer — Expanded Polystyrene</h4>
+          </div>
+          <p>EPS is 98% air by volume. This extremely low density (ρ ≈ 15 kg/m³) creates a labyrinthine structure of trapped, still air pockets — and since still air is a poor conductor, heat transmission is drastically slowed. Critically, it keeps total system mass far below 1.5 kg.</p>
+        </div>
+        <div class="schema-card">
+          <div class="schema-card-top">
+            <div class="schema-dot" style="background:var(--cyan);"></div>
+            <h4>Thermal Core — Water Reservoir</h4>
+          </div>
+          <p>Water's specific heat capacity (c = 4,186 J/kg·K) is among the highest of any common substance. Any heat that does penetrate the outer layers is absorbed by the water, which changes temperature very slowly — acting as a passive internal stabilizer for 2+ hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHYSICS PRINCIPLES -->
+<section id="physics">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-eyebrow">Part 5 — Core Physics</div>
+      <h2 class="section-title">The Science Core</h2>
+      <p class="section-subtitle">Three interlocking physics principles govern every design decision in this system.</p>
+    </div>
+    <div class="physics-grid fade-up">
+
+      <!-- Card 1: Density -->
+      <div class="physics-card p-density">
+        <div class="physics-number">Principle 01</div>
+        <h3>Density &amp; Insulation</h3>
+        <div class="formula-box">
+          \[\rho = \frac{m}{V}\]
+        </div>
+        <p>
+          By utilizing low-density (<span class="var-highlight">ρ</span>) Expanded Polystyrene, we maximize volume while minimizing mass (<span class="var-highlight">m</span>). EPS achieves ρ ≈ 15 kg/m³ — compared to solid plastic at ~1,050 kg/m³. This 98% air-by-volume structure ensures high pocket-air retention for insulation while keeping the system under the <strong>1.5 kg portability constraint</strong>.
+        </p>
+      </div>
+
+      <!-- Card 2: Specific Heat -->
+      <div class="physics-card p-heat">
+        <div class="physics-number">Principle 02</div>
+        <h3>Specific Heat &amp; Thermal Buffer</h3>
+        <div class="formula-box">
+          \[\Delta Q = mc\Delta T\]
+        </div>
+        <p>
+          Water has a massive specific heat capacity (<span class="var-highlight">c</span> = 4,186 J/kg·K). To change its temperature (<span class="var-highlight">ΔT</span>), a massive amount of thermal energy (<span class="var-highlight">ΔQ</span>) must be absorbed or lost. Even 500 mL of water requires ~2,093 J to rise just 1°C — acting as an internal stabilizer maintaining a steady baseline for <strong>over 2 hours</strong>.
+        </p>
+      </div>
+
+      <!-- Card 3: Pressure -->
+      <div class="physics-card p-pressure">
+        <div class="physics-number">Principle 03</div>
+        <h3>Pressure &amp; Particle Collisions</h3>
+        <div class="formula-box multi">
+          \[p = \frac{F}{A}\]
+          \[p = \rho g h\]
+        </div>
+        <p>
+          Fluid pressure (<span class="var-highlight">p</span>) results from random particle collisions exerting force (<span class="var-highlight">F</span>) over an area (<span class="var-highlight">A</span>). As ambient temperature or depth (<span class="var-highlight">h</span>) changes, internal gas/liquid pressure shifts. The system is engineered to remain <strong>completely stable</strong> under these expanding particle forces without leaking or deforming.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- MOLECULAR MODELS -->
+<section id="molecular">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-eyebrow">Part 4 — Molecular Models</div>
+      <h2 class="section-title">Particle Behaviour at the Microscale</h2>
+      <p class="section-subtitle">Understanding how each material's molecular structure directly determines its thermal performance.</p>
+    </div>
+
+    <div class="fade-up">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('solid')">Solid State</button>
+        <button class="tab-btn" onclick="switchTab('liquid')">Liquid State</button>
+        <button class="tab-btn" onclick="switchTab('gas')">Gas Behaviour</button>
+      </div>
+
+      <!-- SOLID -->
+      <div class="tab-content active" id="tab-solid">
+        <div class="mol-visual" id="vis-solid">
+          <svg width="280" height="220" viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- Grid lattice particles -->
+            <g fill="#93C5FD" opacity="0.9">
+              <!-- Row 1 -->
+              <circle class="p-vibrate" cx="50" cy="50" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.05s" cx="100" cy="50" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.1s" cx="150" cy="50" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.15s" cx="200" cy="50" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.2s" cx="230" cy="50" r="13"/>
+              <!-- Row 2 -->
+              <circle class="p-vibrate" style="animation-delay:0.08s" cx="50" cy="100" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.13s" cx="100" cy="100" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.18s" cx="150" cy="100" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.23s" cx="200" cy="100" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.28s" cx="230" cy="100" r="13"/>
+              <!-- Row 3 -->
+              <circle class="p-vibrate" style="animation-delay:0.06s" cx="50" cy="150" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.12s" cx="100" cy="150" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.17s" cx="150" cy="150" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.22s" cx="200" cy="150" r="13"/>
+              <circle class="p-vibrate" style="animation-delay:0.27s" cx="230" cy="150" r="13"/>
+            </g>
+            <!-- Bond lines -->
+            <g stroke="#3B82F6" stroke-width="1.5" opacity="0.35">
+              <line x1="63" y1="50" x2="87" y2="50"/>
+              <line x1="113" y1="50" x2="137" y2="50"/>
+              <line x1="163" y1="50" x2="187" y2="50"/>
+              <line x1="213" y1="50" x2="217" y2="50"/>
+              <line x1="63" y1="100" x2="87" y2="100"/>
+              <line x1="113" y1="100" x2="137" y2="100"/>
+              <line x1="163" y1="100" x2="187" y2="100"/>
+              <line x1="213" y1="100" x2="217" y2="100"/>
+              <line x1="63" y1="150" x2="87" y2="150"/>
+              <line x1="113" y1="150" x2="137" y2="150"/>
+              <line x1="163" y1="150" x2="187" y2="150"/>
+              <!-- Vertical bonds -->
+              <line x1="50" y1="63" x2="50" y2="87"/>
+              <line x1="100" y1="63" x2="100" y2="87"/>
+              <line x1="150" y1="63" x2="150" y2="87"/>
+              <line x1="200" y1="63" x2="200" y2="87"/>
+              <line x1="230" y1="63" x2="230" y2="87"/>
+              <line x1="50" y1="113" x2="50" y2="137"/>
+              <line x1="100" y1="113" x2="100" y2="137"/>
+              <line x1="150" y1="113" x2="150" y2="137"/>
+              <line x1="200" y1="113" x2="200" y2="137"/>
+              <line x1="230" y1="113" x2="230" y2="137"/>
+            </g>
+            <!-- Air pocket indicator -->
+            <rect x="10" y="190" width="260" height="20" rx="4" fill="rgba(59,130,246,0.1)" stroke="#3B82F6" stroke-width="0.5"/>
+            <text x="140" y="204" font-size="9" fill="#93C5FD" text-anchor="middle" font-family="'JetBrains Mono',monospace">⬛ TRAPPED AIR POCKETS ▸ INSULATION</text>
+          </svg>
+        </div>
+        <div class="mol-info">
+          <div class="state-badge badge-solid">Solid State — Polystyrene / Foil</div>
+          <h3>Regular Lattice: Structural Integrity</h3>
+          <p>In the solid state (EPS foam and aluminium foil), particles are arranged in a <strong>tight, regular lattice</strong>. Each particle only vibrates in its fixed position — it cannot translate or rotate freely. This rigid arrangement gives the materials high structural integrity, allowing them to hold their shape under the mechanical stresses of transport.</p>
+          <p>The critical insulating property comes not from the polystyrene itself, but from the <strong>trapped air pockets</strong> within its structure. Air is a poor thermal conductor — these pockets form millions of tiny dead-air barriers, each interrupting a potential conduction pathway.</p>
+          <div class="mol-props">
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--blue-light);"></span>Tightly packed, ordered arrangement</div>
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--blue-light);"></span>Particles vibrate in fixed positions only</div>
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--blue-light);"></span>Poor heat conductor due to trapped air</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIQUID -->
+      <div class="tab-content" id="tab-liquid">
+        <div class="mol-visual">
+          <svg width="280" height="220" viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- Randomly arranged liquid particles -->
+            <g fill="#22D3EE" opacity="0.85">
+              <circle class="p-drift" style="--d:0s" cx="45" cy="55" r="12"/>
+              <circle class="p-drift" style="--d:0.3s" cx="90" cy="40" r="12"/>
+              <circle class="p-drift" style="--d:0.6s" cx="140" cy="55" r="12"/>
+              <circle class="p-drift" style="--d:0.2s" cx="185" cy="42" r="12"/>
+              <circle class="p-drift" style="--d:0.8s" cx="235" cy="58" r="12"/>
+              <circle class="p-drift" style="--d:0.5s" cx="68" cy="98" r="12"/>
+              <circle class="p-drift" style="--d:0.9s" cx="115" cy="88" r="12"/>
+              <circle class="p-drift" style="--d:0.1s" cx="162" cy="100" r="12"/>
+              <circle class="p-drift" style="--d:0.7s" cx="210" cy="88" r="12"/>
+              <circle class="p-drift" style="--d:0.4s" cx="50" cy="145" r="12"/>
+              <circle class="p-drift" style="--d:1.0s" cx="98" cy="135" r="12"/>
+              <circle class="p-drift" style="--d:0.3s" cx="145" cy="148" r="12"/>
+              <circle class="p-drift" style="--d:0.6s" cx="195" cy="135" r="12"/>
+              <circle class="p-drift" style="--d:0.9s" cx="240" cy="145" r="12"/>
+            </g>
+            <!-- Weak/partial bonds (can slide) -->
+            <g stroke="#0891B2" stroke-width="1" opacity="0.2" stroke-dasharray="3,3">
+              <line x1="57" y1="55" x2="78" y2="44"/>
+              <line x1="102" y1="42" x2="128" y2="53"/>
+              <line x1="152" y1="56" x2="173" y2="45"/>
+              <line x1="80" y1="97" x2="103" y2="90"/>
+              <line x1="127" y1="89" x2="150" y2="98"/>
+              <line x1="62" y1="145" x2="86" y2="138"/>
+            </g>
+            <!-- Energy absorption label -->
+            <rect x="10" y="180" width="260" height="20" rx="4" fill="rgba(6,182,212,0.1)" stroke="#06B6D4" stroke-width="0.5"/>
+            <text x="140" y="194" font-size="9" fill="#22D3EE" text-anchor="middle" font-family="'JetBrains Mono',monospace">HIGH c: ΔQ = mcΔT ▸ ABSORBS ENERGY</text>
+          </svg>
+        </div>
+        <div class="mol-info">
+          <div class="state-badge badge-liquid">Liquid State — Water Core</div>
+          <h3>Random Flow: High-Capacity Energy Store</h3>
+          <p>In the liquid state, water molecules are <strong>closely packed but randomly arranged</strong>. Unlike solids, they can slide past one another, giving water its fluid properties. This random arrangement means intermolecular bonds are constantly forming and breaking.</p>
+          <p>When thermal energy flows into the water core, it is first used to <strong>break these intermolecular bonds</strong> before raising the kinetic energy (temperature) of the molecules. This is why water's specific heat capacity is so extraordinarily high — a massive amount of energy is consumed in bond-breaking alone, protecting the payload inside.</p>
+          <div class="mol-props">
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--cyan);"></span>Closely packed, randomly arranged</div>
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--cyan);"></span>Particles slide past one another freely</div>
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--cyan);"></span>Energy absorbed breaking intermolecular bonds</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAS -->
+      <div class="tab-content" id="tab-gas">
+        <div class="mol-visual">
+          <svg width="280" height="220" viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sparse, fast-moving gas particles with velocity arrows -->
+            <defs>
+              <marker id="vel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="#F97316" stroke-width="2"/>
+              </marker>
+            </defs>
+            <g fill="#FCA5A5" opacity="0.8">
+              <circle class="p-gas" style="--d:0s" cx="40" cy="40" r="9"/>
+              <circle class="p-gas" style="--d:0.5s" cx="200" cy="30" r="9"/>
+              <circle class="p-gas" style="--d:1.0s" cx="130" cy="80" r="9"/>
+              <circle class="p-gas" style="--d:0.3s" cx="60" cy="130" r="9"/>
+              <circle class="p-gas" style="--d:0.7s" cx="240" cy="100" r="9"/>
+              <circle class="p-gas" style="--d:0.2s" cx="170" cy="155" r="9"/>
+              <circle class="p-gas" style="--d:0.9s" cx="90" cy="170" r="9"/>
+            </g>
+            <!-- Velocity vectors -->
+            <g stroke="#F97316" stroke-width="1.5" opacity="0.6" marker-end="url(#vel-arrow)">
+              <line x1="49" y1="37" x2="75" y2="28"/>
+              <line x1="191" y1="31" x2="165" y2="46"/>
+              <line x1="136" y1="72" x2="148" y2="50"/>
+              <line x1="66" y1="124" x2="82" y2="108"/>
+              <line x1="234" y1="106" x2="218" y2="125"/>
+              <line x1="163" y1="150" x2="140" y2="140"/>
+              <line x1="96" y1="164" x2="114" y2="149"/>
+            </g>
+            <!-- Wall collision force arrows -->
+            <g stroke="#FCA5A5" stroke-width="1" opacity="0.4" stroke-dasharray="2,2">
+              <line x1="258" y1="30" x2="272" y2="30"/>
+              <line x1="258" y1="80" x2="272" y2="80"/>
+              <line x1="258" y1="130" x2="272" y2="130"/>
+            </g>
+            <text x="276" y="33" font-size="8" fill="#FCA5A5" font-family="'JetBrains Mono',monospace">F</text>
+            <text x="276" y="83" font-size="8" fill="#FCA5A5" font-family="'JetBrains Mono',monospace">F</text>
+            <text x="276" y="133" font-size="8" fill="#FCA5A5" font-family="'JetBrains Mono',monospace">F</text>
+            <!-- Pressure label -->
+            <rect x="10" y="188" width="260" height="20" rx="4" fill="rgba(249,115,22,0.1)" stroke="#F97316" stroke-width="0.5"/>
+            <text x="140" y="202" font-size="9" fill="#FB923C" text-anchor="middle" font-family="'JetBrains Mono',monospace">p = F/A ▸ WALL COLLISION PRESSURE</text>
+          </svg>
+        </div>
+        <div class="mol-info">
+          <div class="state-badge badge-gas">Gas Behaviour — Air Pockets</div>
+          <h3>Rapid Random Motion: Pressure Dynamics</h3>
+          <p>Within the EPS air pockets, gas molecules are <strong>widely spaced and moving rapidly in random directions</strong>. There are virtually no intermolecular attractive forces, so particles move freely until they collide with the container walls or each other.</p>
+          <p>When ambient temperature increases, the <strong>kinetic energy of gas molecules rises</strong>, causing more frequent, higher-force collisions against the container walls. This directly increases internal pressure (p = F/A). The system is designed with structural integrity to withstand these pressure shifts without leaking — ensuring the trapped air pockets remain sealed and effective throughout the 2+ hour operation period.</p>
+          <div class="mol-props">
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--orange);"></span>Widely spaced, rapid random motion</div>
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--orange);"></span>Kinetic energy rises with temperature</div>
+            <div class="mol-prop"><span class="mol-prop-dot" style="background:var(--orange);"></span>Increased collisions → pressure on walls (p = F/A)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section id="conclusion">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-eyebrow">Conclusion &amp; Reflection</div>
+      <h2 class="section-title">Results &amp; Future Improvements</h2>
+    </div>
+    <div class="conclusion-grid fade-up">
+      <div class="concl-card main-card">
+        <div class="concl-icon">🎯</div>
+        <h3>Summary of Thermal Control Strategy</h3>
+        <p>Temperature is strictly controlled through a <strong style="color:#CBD5E1;">dual-pathway defence:</strong></p>
+        <br/>
+        <p>First, <strong style="color:#CBD5E1;">external thermal energy pathways are blocked</strong> — aluminium foil reflects radiant heat (eliminating radiation input), while EPS foam's trapped air matrix prevents conductive heat transfer (eliminating conduction input).</p>
+        <br/>
+        <p>Second, any residual thermal energy that penetrates is <strong style="color:#CBD5E1;">absorbed passively</strong> by the water core's enormous heat capacity — without raising the core temperature meaningfully. The payload experiences no thermal shock, no temperature spikes.</p>
+        <br/>
+        <p>The result is a system that neutralizes all three mechanisms of heat transfer — <strong style="color:#CBD5E1;">radiation, conduction, and convection</strong> — using only physics and passive materials.</p>
+      </div>
+      <div class="concl-card future-card">
+        <div class="concl-icon">🔬</div>
+        <h3>
+          Future Improvements
+          <span class="pcm-badge">PCM Technology</span>
+        </h3>
+        <p>The most promising next step is integrating <strong>Phase-Change Materials (PCMs)</strong> — substances engineered to melt and freeze at a target temperature.</p>
+        <br/>
+        <p>When a PCM melts, it absorbs its full <strong>latent heat of fusion</strong> without changing temperature. This is fundamentally more efficient than sensible heat storage (used by water) because the material absorbs heat <em>at a constant temperature</em>, providing isothermal buffering.</p>
+        <br/>
+        <p>Materials like <strong>paraffin wax</strong> (melting point ~28°C) or <strong>hydrated salts</strong> could provide 5–10× longer thermal stability than water at the same mass — keeping the system well within the 1.5 kg portability constraint while dramatically extending the 2-hour performance window.</p>
+        <br/>
+        <p>Future iterations could also explore hybrid water+PCM cores, or aerogel insulation panels to replace EPS for even lower thermal conductivity at reduced mass.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Smart Temperature-Control System</div>
+  <div class="footer-divider"></div>
+  <div class="footer-meta">Adham Fouad &nbsp;|&nbsp; Grade 9A PBL Science Portfolio &nbsp;|&nbsp; 2026</div>
+  <div class="footer-tags">
+    <span class="footer-tag">Thermodynamics</span>
+    <span class="footer-tag">Heat Transfer</span>
+    <span class="footer-tag">Specific Heat Capacity</span>
+    <span class="footer-tag">Density</span>
+    <span class="footer-tag">Fluid Pressure</span>
+    <span class="footer-tag">Molecular States</span>
+  </div>
+</footer>
+
+<script>
+// Tab switching
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Scroll-based fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 60);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// MathJax config
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' },
+  startup: {
+    pageReady() {
+      return MathJax.startup.defaultPageReady();
+    }
+  }
+};
+</script>
+
+</body>
+</html>
